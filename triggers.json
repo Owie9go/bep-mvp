@@ -1,0 +1,49 @@
+{
+  "triggers": [
+    {
+      "keywords": ["hallo", "hey", "hi"],
+      "reaction": "Hallo! Hoe kan ik je helpen?",
+      "reaction_short": "Hallo"
+    },
+    {
+      "keywords": ["hoe gaat het", "hoe is het", "hoe gaat het met je"],
+      "reaction": "Met mij gaat het goed, bedankt dat je het vraagt! En met jou?",
+      "reaction_short": "Met mij gaat het goed"
+    },
+    {
+      "keywords": ["wat is je naam", "hoe heet je"],
+      "reaction": "Ik ben een spraakassistent. Ik heb nog geen naam, maar ik ben hier om je te helpen!",
+      "reaction_short": "Ik ben een spraakassistent"
+    },
+    {
+      "keywords": ["Wachtwoorden boekje", "wachtwoorden.", "boekje."],
+      "reaction": "Graag gedaan! Als je nog meer vragen hebt, laat het me weten.",
+      "reaction_short": "Graag gedaan"
+    }
+  ],
+  "fallback": {
+    "reaction": "Sorry, dat heb ik niet helemaal begrepen. Vraag het gerust aan een medewerker!",
+    "reaction_short": "Niet begrepen"
+  },
+  "settings": {
+    "keyword_match_mode": "any",
+    "confidence_threshold": 0.6,
+    "debounce_seconds": 5,
+    "mic_device": null,
+    "mute_mic_during_tts": true,
+    "whisper_model": "base",
+    "language": "nl",
+    "sample_rate": 16000,
+    "vad_aggressiveness": 2,
+    "vad_silence_ms": 700,
+    "vad_min_utterance_ms": 400,
+    "noise_cancel": true,
+    "fuzzy_threshold": 82,
+    "speak_fallback": false,
+    "tts": {
+      "engine": "piper",
+      "piper_model": "models/nl_BE-nathalie-medium.onnx",
+      "edge_voice": "nl-NL-ColetteNeural"
+    }
+  }
+}
