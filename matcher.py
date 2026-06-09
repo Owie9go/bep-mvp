@@ -133,20 +133,42 @@ class TriggerMatcher:
 
         for kw in keywords:
             if " " in kw:
-                # Phrase: substring search
+                # Phrase: try multiple approaches
+                # 1. Exact substring match
                 if kw in norm_text:
                     hits.append(kw)
-                elif mode == "fuzzy":
-                    score = fuzz.partial_ratio(kw, norm_text)
-                    if score >= fuzzy_thr:
+                    continue
+                
+                # 2. Fuzzy substring match
+                score = fuzz.partial_ratio(kw, norm_text)
+                if score >= fuzzy_thr:
+                    hits.append(kw)
+                    continue
+                
+                # 3. Check if ANY word from the phrase is in the input tokens
+                # (e.g., "hoe gaat het" can match if "hoe" is spoken)
+                phrase_words = set(kw.split())
+                if phrase_words & tokens:  # intersection check
+                    hits.append(kw)
+                    continue
+                
+                # 4. Fuzzy check on individual phrase words
+                for pw in phrase_words:
+                    best = max((fuzz.ratio(pw, t) for t in tokens), default=0)
+                    if best >= fuzzy_thr:
                         hits.append(kw)
+                        break
             else:
+                # Single word: try exact match first, then fuzzy
                 if kw in tokens:
                     hits.append(kw)
-                elif mode == "fuzzy":
-                    # token-level fuzzy
+                else:
+                    # Always try fuzzy for single words (case/punctuation insensitive)
                     best = max((fuzz.ratio(kw, t) for t in tokens), default=0)
                     if best >= fuzzy_thr:
+                        hits.append(kw)
+                    # Also try substring fuzzy match
+                    elif fuzz.partial_ratio(kw, norm_text) >= fuzzy_thr:
                         hits.append(kw)
 
         if not hits:

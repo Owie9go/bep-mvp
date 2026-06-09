@@ -16,8 +16,13 @@
       "reaction_short": "Ik ben een spraakassistent"
     },
     {
-      "keywords": ["Wachtwoorden boekje", "wachtwoorden.", "boekje."],
-      "reaction": "Graag gedaan! Als je nog meer vragen hebt, laat het me weten.",
+      "keywords": ["Wachtwoorden boekje", "wachtwoorden.", "boekje.", "boek"],
+      "reaction": "Ik geloof dat ik op mijn tafeltje een wachtwoordenboekje heb liggen. Maar dat weet ik allemaal niet zo zeker",
+      "reaction_short": "Boekje"
+    },
+    {
+      "keywords": ["zorgportaal", "zorg", "inloggen"],
+      "reaction": "check check",
       "reaction_short": "Graag gedaan"
     }
   ],
@@ -26,8 +31,8 @@
     "reaction_short": "Niet begrepen"
   },
   "settings": {
-    "keyword_match_mode": "any",
-    "confidence_threshold": 0.6,
+    "keyword_match_mode": "fuzzy",
+    "confidence_threshold": 0.3,
     "debounce_seconds": 5,
     "mic_device": null,
     "mute_mic_during_tts": true,

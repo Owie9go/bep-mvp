@@ -1,7 +1,7 @@
 """
-audio.py — Mic capture met noise reduction en VAD-gebaseerde utterance detectie.
+audio.py — Mic capture met simpele 10-seconde cyclus en noise reduction.
 
-Levert per utterance één numpy float32 array (mono, 16 kHz) terug aan de caller.
+Neemt continu op in 10-seconde fragmenten, verwerkt ze dan en herhaalt.
 De mic wordt extern (vanuit main.py) gemute tijdens TTS via `set_muted(True/False)`.
 """
 
@@ -16,7 +16,6 @@ from typing import Optional
 
 import numpy as np
 import sounddevice as sd
-import webrtcvad
 
 try:
     import noisereduce as nr
@@ -26,23 +25,23 @@ except Exception:
 
 log = logging.getLogger("bep.audio")
 
-FRAME_MS = 30  # webrtcvad accepteert 10/20/30 ms
+FRAME_MS = 30  # frame grootte
+SEGMENT_SECONDS = 10  # 10 seconde opname per cyclus
 
 
 @dataclass
 class AudioConfig:
     sample_rate: int = 16000
     device: Optional[object] = None
-    vad_aggressiveness: int = 2
-    silence_ms: int = 700
-    min_utterance_ms: int = 400
+    vad_aggressiveness: int = 2  # ignored (kept for compatibility)
+    silence_ms: int = 700  # ignored (kept for compatibility)
+    min_utterance_ms: int = 400  # ignored (kept for compatibility)
     noise_cancel: bool = True
 
 
 class AudioCapture:
     def __init__(self, cfg: AudioConfig, level_cb=None):
         self.cfg = cfg
-        self.vad = webrtcvad.Vad(cfg.vad_aggressiveness)
         self._frame_samples = int(cfg.sample_rate * FRAME_MS / 1000)
         self._raw_q: "queue.Queue[bytes]" = queue.Queue()
         self._utter_q: "queue.Queue[np.ndarray]" = queue.Queue()
@@ -51,7 +50,6 @@ class AudioCapture:
         self._stop = threading.Event()
         self._worker: Optional[threading.Thread] = None
         self._level_cb = level_cb
-        self._noise_profile: Optional[np.ndarray] = None
 
     # ---- Public API ----------------------------------------------------
 
@@ -72,7 +70,7 @@ class AudioCapture:
 
         self._worker = threading.Thread(target=self._utterance_loop, daemon=True)
         self._worker.start()
-        log.info("AudioCapture gestart (device=%s, sr=%d)",
+        log.info("AudioCapture gestart: 10-seconde cyclus (device=%s, sr=%d)",
                  self.cfg.device, self.cfg.sample_rate)
 
     def stop(self):
@@ -88,7 +86,7 @@ class AudioCapture:
         if muted:
             self._muted.set()
         else:
-            # Bij unmute: queue leegmaken zodat we niet oude audio verwerken
+            # Bij unmute: queue leegmaken
             with self._raw_q.mutex:
                 self._raw_q.queue.clear()
             self._muted.clear()
@@ -114,59 +112,43 @@ class AudioCapture:
             log.debug("sounddevice status: %s", status)
         if self._muted.is_set():
             return
-        # bytes-frame voor VAD
         self._raw_q.put(bytes(indata))
 
     def _utterance_loop(self):
-        silence_frames_needed = self.cfg.silence_ms // FRAME_MS
-        min_frames = self.cfg.min_utterance_ms // FRAME_MS
-
-        in_speech = False
-        speech_frames: list[bytes] = []
-        silence_run = 0
-
+        # Simpel: verzamel 10 seconden audio, dan doorsturen
+        frames_per_segment = int(SEGMENT_SECONDS * self.cfg.sample_rate / self._frame_samples)
+        
         while not self._stop.is_set():
-            try:
-                frame = self._raw_q.get(timeout=0.2)
-            except queue.Empty:
-                continue
-
-            # VU-meter callback
-            if self._level_cb is not None:
+            frames: list[bytes] = []
+            frame_count = 0
+            
+            # Verzamel 10 seconden
+            while frame_count < frames_per_segment and not self._stop.is_set():
                 try:
-                    pcm = np.frombuffer(frame, dtype=np.int16)
-                    level = float(np.abs(pcm).mean()) / 32768.0
-                    self._level_cb(level)
-                except Exception:
-                    pass
-
-            try:
-                is_speech = self.vad.is_speech(frame, self.cfg.sample_rate)
-            except Exception:
-                is_speech = False
-
-            if is_speech:
-                speech_frames.append(frame)
-                silence_run = 0
-                if not in_speech:
-                    in_speech = True
-                    log.debug("VAD: speech start")
-            else:
-                if in_speech:
-                    speech_frames.append(frame)  # trailing silence
-                    silence_run += 1
-                    if silence_run >= silence_frames_needed:
-                        # Einde utterance
-                        if len(speech_frames) >= min_frames:
-                            audio = self._frames_to_float(speech_frames)
-                            if self.cfg.noise_cancel:
-                                audio = self._denoise(audio)
-                            log.debug("VAD: utterance end (%d frames)",
-                                      len(speech_frames))
-                            self._utter_q.put(audio)
-                        in_speech = False
-                        speech_frames = []
-                        silence_run = 0
+                    frame = self._raw_q.get(timeout=0.5)
+                    frames.append(frame)
+                    
+                    # VU-meter callback
+                    if self._level_cb is not None:
+                        try:
+                            pcm = np.frombuffer(frame, dtype=np.int16)
+                            level = float(np.abs(pcm).mean()) / 32768.0
+                            self._level_cb(level)
+                        except Exception:
+                            pass
+                    
+                    frame_count += 1
+                except queue.Empty:
+                    continue
+            
+            # Zend 10-seconde fragment door
+            if frames:
+                audio = self._frames_to_float(frames)
+                if self.cfg.noise_cancel:
+                    audio = self._denoise(audio)
+                log.debug("10-seconde segment verzonden (%d frames, %.1f sec)",
+                          len(frames), len(audio) / self.cfg.sample_rate)
+                self._utter_q.put(audio)
 
     def _frames_to_float(self, frames: list[bytes]) -> np.ndarray:
         pcm = np.frombuffer(b"".join(frames), dtype=np.int16)
