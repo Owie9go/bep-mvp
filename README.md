@@ -28,16 +28,33 @@ brew install portaudio python-tk@3.11 espeak-ng ffmpeg
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-
-# Download Nederlands Piper-stemmodel
-mkdir -p models
-cd models
-# Vrouwenstem (Nathalie, Belgisch)
-curl -L -o nl_BE-nathalie-medium.onnx \
-  "https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_BE/nathalie/medium/nl_BE-nathalie-medium.onnx?download=true"
-curl -L -o nl_BE-nathalie-medium.onnx.json \
-  "https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_BE/nathalie/medium/nl_BE-nathalie-medium.onnx.json?download=true"
 ```
+
+**Download Nederlands Piper-stemmodel:**
+
+```bash
+# Zorg dat je in de project-root bent
+mkdir -p models
+
+# Optie 1: Nathalie (vrouwenstem, Belgisch) — AANBEVOLEN
+curl -L -o models/nl_BE-nathalie-medium.onnx \
+  "https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_BE/nathalie/medium/nl_BE-nathalie-medium.onnx?download=true"
+curl -L -o models/nl_BE-nathalie-medium.onnx.json \
+  "https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_BE/nathalie/medium/nl_BE-nathalie-medium.onnx.json?download=true"
+
+# Optie 2: Alex (vrouwenstem, Nederlands)
+# curl -L -o models/nl_NL-alex-medium.onnx \
+#   "https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_NL/alex/medium/nl_NL-alex-medium.onnx?download=true"
+# curl -L -o models/nl_NL-alex-medium.onnx.json \
+#   "https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_NL/alex/medium/nl_NL-alex-medium.onnx.json?download=true"
+```
+
+Controleer dat beide bestanden zijn gedownload:
+```bash
+ls -lh models/
+# Zou moeten tonen: nl_BE-nathalie-medium.onnx en nl_BE-nathalie-medium.onnx.json
+```
+
 
 ### Linux (Debian/Ubuntu)
 
@@ -50,13 +67,33 @@ sudo apt install -y portaudio19-dev python3-tk python3-venv espeak-ng ffmpeg
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-
-# Download Nederlands Piper-stemmodel
-mkdir -p models
-cd models
-wget https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_BE/nathalie/medium/nl_BE-nathalie-medium.onnx
-wget https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_BE/nathalie/medium/nl_BE-nathalie-medium.onnx.json
 ```
+
+**Download Nederlands Piper-stemmodel:**
+
+```bash
+# Zorg dat je in de project-root bent
+mkdir -p models
+
+# Optie 1: Nathalie (vrouwenstem, Belgisch) — AANBEVOLEN
+wget -O models/nl_BE-nathalie-medium.onnx \
+  "https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_BE/nathalie/medium/nl_BE-nathalie-medium.onnx?download=true"
+wget -O models/nl_BE-nathalie-medium.onnx.json \
+  "https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_BE/nathalie/medium/nl_BE-nathalie-medium.onnx.json?download=true"
+
+# Optie 2: Alex (vrouwenstem, Nederlands)
+# wget -O models/nl_NL-alex-medium.onnx \
+#   "https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_NL/alex/medium/nl_NL-alex-medium.onnx?download=true"
+# wget -O models/nl_NL-alex-medium.onnx.json \
+#   "https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_NL/alex/medium/nl_NL-alex-medium.onnx.json?download=true"
+```
+
+Controleer dat beide bestanden zijn gedownload:
+```bash
+ls -lh models/
+# Zou moeten tonen: nl_BE-nathalie-medium.onnx en nl_BE-nathalie-medium.onnx.json
+```
+
 
 ### Windows
 
@@ -69,23 +106,68 @@ python -m venv .venv
 
 # Dependencies
 pip install -r requirements.txt
-
-# Download Nederlands Piper-stemmodel
-mkdir -p models
-cd models
-
-# In PowerShell:
-$url1 = "https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_BE/nathalie/medium/nl_BE-nathalie-medium.onnx?download=true"
-$url2 = "https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_BE/nathalie/medium/nl_BE-nathalie-medium.onnx.json?download=true"
-Invoke-WebRequest -Uri $url1 -OutFile "nl_BE-nathalie-medium.onnx"
-Invoke-WebRequest -Uri $url2 -OutFile "nl_BE-nathalie-medium.onnx.json"
 ```
 
-> **Windows tip**: Installeer ffmpeg via chocolatey: `choco install ffmpeg` of handmatig van https://ffmpeg.org/download.html
+**Download Nederlands Piper-stemmodel:**
+
+Eerst zorg je dat de `models/` folder bestaat:
+```powershell
+if (-not (Test-Path models)) { mkdir models }
+```
+
+Dan download je het stemmodel. Kies één optie:
+
+**Optie 1: Nathalie (vrouwenstem, Belgisch) — AANBEVOLEN**
+```powershell
+$urls = @{
+  "models/nl_BE-nathalie-medium.onnx" = "https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_BE/nathalie/medium/nl_BE-nathalie-medium.onnx?download=true"
+  "models/nl_BE-nathalie-medium.onnx.json" = "https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_BE/nathalie/medium/nl_BE-nathalie-medium.onnx.json?download=true"
+}
+
+foreach ($path in $urls.Keys) {
+  Write-Host "Download $path..."
+  Invoke-WebRequest -Uri $urls[$path] -OutFile $path
+}
+```
+
+**Optie 2: Alex (vrouwenstem, Nederlands)**
+```powershell
+$urls = @{
+  "models/nl_NL-alex-medium.onnx" = "https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_NL/alex/medium/nl_NL-alex-medium.onnx?download=true"
+  "models/nl_NL-alex-medium.onnx.json" = "https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_NL/alex/medium/nl_NL-alex-medium.onnx.json?download=true"
+}
+
+foreach ($path in $urls.Keys) {
+  Write-Host "Download $path..."
+  Invoke-WebRequest -Uri $urls[$path] -OutFile $path
+}
+```
+
+Controleer dat beide bestanden zijn gedownload:
+```powershell
+Get-ChildItem models/ -Filter "*.onnx"
+# Zou moeten tonen: nl_BE-nathalie-medium.onnx en nl_BE-nathalie-medium.onnx.json
+```
 
 ## Configuratie
 
 De `triggers.json` bevat triggers en instellingen. Triggers worden hot-geladen (geen restart nodig).
+
+### Model-configuratie controleren
+
+Na het downloaden van het Piper-stemmodel, controleer de `settings.tts` in `triggers.json`:
+
+```json
+"tts": {
+  "engine": "piper",
+  "piper_model": "models/nl_BE-nathalie-medium.onnx",
+  "edge_voice": "nl-NL-ColetteNeural"
+}
+```
+
+> **Belangrijk**: Het pad in `piper_model` moet exact matchen met wat je hebt gedownload!
+> - Nathalie: `models/nl_BE-nathalie-medium.onnx`
+> - Alex: `models/nl_NL-alex-medium.onnx`
 
 ### Voorbeeld trigger toevoegen
 
@@ -147,9 +229,11 @@ python main.py
 - Op GPU is het sneller
 
 ### Piper-stemmodel laadt niet
-- Check dat beide `.onnx` en `.onnx.json` bestaan in `models/`
-- Controleer pad in `tts.piper_model` setting
+- Check dat beide `.onnx` en `.onnx.json` bestanden in `models/` aanwezig zijn
+- Controleer pad in `triggers.json` onder `tts.piper_model`
+- De bestandsnamen en het pad moeten exact matchen!
 - Download opnieuw met curl/wget/PowerShell Invoke-WebRequest
+- Zorg dat de download compleet was (controleer bestandsgrootte, ~30–100 MB)
 
 ### Mic wordt niet gevonden
 ```bash
