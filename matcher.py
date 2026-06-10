@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import logging
+import random
 import re
 import time
 from dataclasses import dataclass
@@ -125,6 +126,60 @@ class TriggerMatcher:
             trigger_index=-1,
             is_fallback=True,
         )
+
+    def check_wakeword(self, text: str) -> bool:
+        """
+        Check if text matches the wakeword. Bypasses debouncing.
+        Returns True if wakeword matches, False otherwise.
+        """
+        self.reload(force=False)
+        
+        wakeword_config = self._data.get("wakeword", {})
+        keywords = wakeword_config.get("keywords", [])
+        
+        if not keywords:
+            log.debug("Geen wakeword geconfigureerd")
+            return False
+        
+        norm_text = _normalize(text)
+        tokens = set(norm_text.split())
+        fuzzy_thr = float(self.settings.get("fuzzy_threshold", 82))
+        
+        # Try to match wakeword keywords
+        matched = self._match_keywords(norm_text, tokens, 
+                                      [_normalize(k) for k in keywords],
+                                      "any", fuzzy_thr)
+        
+        if matched:
+            log.info("Wakeword herkend: %s", matched)
+            return True
+        
+        return False
+
+    def get_wakeword_response(self) -> str:
+        """
+        Get a random wakeword response from the configured list.
+        Returns a default if none configured.
+        """
+        wakeword_config = self._data.get("wakeword", {})
+        responses = wakeword_config.get("responses", [])
+        
+        if responses:
+            return random.choice(responses)
+        
+        return "Ja, ik ben wakker!"
+
+    def get_sleep_response(self) -> str:
+        """
+        Get a random sleep response from the configured list.
+        Returns a default if none configured.
+        """
+        responses = self._data.get("sleep_responses", [])
+        
+        if responses:
+            return random.choice(responses)
+        
+        return "Zzzzzzz..."
 
     def _match_keywords(self, norm_text: str, tokens: set[str],
                         keywords: list[str], mode: str,

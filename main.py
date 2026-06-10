@@ -25,6 +25,7 @@ from pathlib import Path
 
 import numpy as np
 
+from api import BepAPI
 from audio import AudioCapture, AudioConfig
 from matcher import TriggerMatcher
 from stt import WhisperSTT
@@ -48,6 +49,7 @@ class Bep:
     def __init__(self):
         self._stop = threading.Event()
         self._worker: threading.Thread | None = None
+        self.awake = False  # Sleep state: False = sleeping, True = awake
 
         # Matcher (laadt settings)
         self.matcher = TriggerMatcher(TRIGGERS_PATH)
@@ -101,6 +103,11 @@ class Bep:
         except Exception as e:
             log.error("TTS init faalde: %s", e)
             self.tts = None
+
+        # API server
+        api_port = int(s.get("api_port", 5000))
+        self.api = BepAPI(self, host="0.0.0.0", port=api_port)
+        log.info("API server geconfigureerd op 0.0.0.0:%d (netwerkwijd toegankelijk)", api_port)
 
         self.ui.set_noise_cancel(s.get("noise_cancel", True))
 
@@ -167,6 +174,9 @@ class Bep:
         self._worker = threading.Thread(target=self._loop, daemon=True)
         self._worker.start()
 
+        # Start API server
+        self.api.start()
+
     def _loop(self):
         log.info("Hoofdloop gestart")
         self.ui.set_status("LISTENING")
@@ -205,7 +215,27 @@ class Bep:
             self.ui.set_status("LISTENING")
             return
 
-        # --- MATCH ---
+        # --- SLEEP/AWAKE LOGIC ---
+        if not self.awake:
+            # Slaapmode: check voor wakeword
+            if self.matcher.check_wakeword(result.text):
+                # Wakeword herkend: wakker worden
+                self.awake = True
+                reaction = self.matcher.get_wakeword_response()
+                reaction_short = "Wakker!"
+                log.info("WAKEWORD HERKEND — Bep wordt wakker!")
+                self._speak_reaction(reaction, reaction_short)
+                self.ui.set_status("LISTENING")
+                return
+            else:
+                # Geen wakeword: slaapgeluid geven
+                sleep_reaction = self.matcher.get_sleep_response()
+                log.info("Slaapmode: geen wakeword herkend, slaapgeluid")
+                self._speak_reaction(sleep_reaction, "Zzz")
+                self.ui.set_status("LISTENING")
+                return
+
+        # --- MATCH (only when awake) ---
         match = self.matcher.match(result.text)
         self.ui.update_match(match.matched_keywords, match.is_fallback)
         log.info("Match: idx=%d fallback=%s keywords=%s",
@@ -255,6 +285,7 @@ class Bep:
         self._stop.set()
         if self.audio:
             self.audio.stop()
+        self.api.stop()
         self.ui.destroy()
 
 

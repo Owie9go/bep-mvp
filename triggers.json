@@ -71,5 +71,19 @@
       "piper_model": "models/nl_BE-nathalie-medium.onnx",
       "edge_voice": "nl-NL-ColetteNeural"
     }
-  }
+  },
+  "wakeword": {
+    "keywords": ["ben je wakker bep", "ben je wakker", "wakker bep"],
+    "responses": [
+      "Ja, ik ben wakker!",
+      "Ja hoor, ik ben nu wakker!",
+      "Ja, ik ben weer bij de les!"
+    ]
+  },
+  "sleep_responses": [
+    "Zzzzzzz...",
+    "Snuuurk... snuuurk...",
+    "Zzzzzzz... ik slaap nog...",
+    "Snuuurk..."
+  ]
 }
