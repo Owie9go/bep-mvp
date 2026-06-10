@@ -12,8 +12,8 @@
     },
     {
       "keywords": ["wat is je naam", "hoe heet je"],
-      "reaction": "Ik ben een spraakassistent. Ik heb nog geen naam, maar ik ben hier om je te helpen!",
-      "reaction_short": "Ik ben een spraakassistent"
+      "reaction": "Mijn naam is Bep, ben jij soms van de thuiszorg?",
+      "reaction_short": "Ik ben oude vrouw"
     },
     {
       "keywords": ["Wachtwoorden boekje", "wachtwoorden.", "boekje.", "boek"],
@@ -22,9 +22,30 @@
     },
     {
       "keywords": ["zorgportaal", "zorg", "inloggen"],
-      "reaction": "check check",
-      "reaction_short": "Graag gedaan"
+      "reaction": "Ik geloof dat ik op mijn tafeltje een wachtwoordenboekje heb liggen. Maar dat weet ik allemaal niet zo zeker",
+      "reaction_short": "Zorgportaal"
+    },
+    {
+      "keywords": ["dagplanning", "agenda", "vandaag", "planning", "routine"],
+      "reaction": "Ik krijg zo de kriebels van als ik vies ben, mij schoonmaken is het eerste wat ik in de ochtend doe!",
+      "reaction_short": "Dagplanning"
+    },
+    {
+      "keywords": ["been", "kousen", "steunkousen", "steun", "sok", "help", "sokken"],
+      "reaction": "Ik heb altijd moeite met mijn steunkousen, ik krijg ze maar niet goed aan. Zou jij me kunnen helpen?",
+      "reaction_short": "Steunkousen"
+    },
+    {
+      "keywords": ["medicijnen", "pil", "pillen", "hulp", "help"],
+      "reaction": "Ik heb altijd moeite met mijn medicijnen, ik krijg ze maar niet goed in mijn mond. Zou jij me kunnen helpen?",
+      "reaction_short": "Medicijnen"
+    },
+    {
+      "keywords": ["dementie", "letters", "woord", "zoeken"],
+      "reaction": "Ik leg soms kleine briefjes door het huis heen, zodat ik dingen niet vergeet. Maar soms ben ik die briefjes ook weer kwijt, dat is zo vervelend!",
+      "reaction_short": "Dementie"
     }
+    
   ],
   "fallback": {
     "reaction": "Sorry, dat heb ik niet helemaal begrepen. Vraag het gerust aan een medewerker!",
