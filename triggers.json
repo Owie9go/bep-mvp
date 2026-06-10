@@ -46,9 +46,8 @@
     "fuzzy_threshold": 82,
     "speak_fallback": false,
     "tts": {
-      "engine": "piper",
-      "piper_model": "models/nl_BE-nathalie-medium.onnx",
-      "edge_voice": "nl-NL-ColetteNeural"
+      "engine": "elevenlabs",
+      "eleven_voice": "7NsaqHdLuKNFvEfjpUno"
     }
   }
 }
